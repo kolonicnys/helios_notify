@@ -140,29 +140,8 @@ XML;
 
 function local_helios_notify_extract_token($xml) {
 
-    // 1) POKUS o XML parsing
-    $sx = @simplexml_load_string($xml);
-    if ($sx) {
-        // Najdeme všechny nody obsahující namespace
-        $namespaces = $sx->getNamespaces(true);
-
-        // Najdeme defaultní namespace (LogOnResponse ho používá!)
-        foreach ($namespaces as $prefix => $uri) {
-            if ($uri === "http://lcs.cz/webservices/") {
-                $sx->registerXPathNamespace('web', $uri);
-
-                // Pokus o extrakci přes XPath
-                $nodes = $sx->xpath('//web:LogOnResult');
-                if ($nodes && trim((string)$nodes[0]) !== '') {
-                    return trim((string)$nodes[0]);
-                }
-            }
-        }
-    }
-
-    // 2) BEZPEČNÝ FALLBACK: hledej token jako "číslo,číslo"
-    if (preg_match('/\\d+,\\d+/', $xml, $m)) {
-        return $m[0];
+    if (preg_match('/<LogOnResult[^>]*>(\d+,\d+)<\/LogOnResult>/', $xml, $m)) {
+    return $m[1];
     }
 
     return null;

@@ -192,8 +192,8 @@ XML;
 
     private static function extract_token(string $xml): ?string {
 
-        if (preg_match('/\d+,\d+/', $xml, $m)) {
-            return $m[0];
+        if (preg_match('/<LogOnResult[^>]*>(\d+,\d+)<\/LogOnResult>/', $xml, $m)) {
+            return $m[1];
         }
 
         error_log("HELIOS_NOTIFY: ERROR token not found in logon XML");
