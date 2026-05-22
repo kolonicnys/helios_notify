@@ -54,10 +54,10 @@ if ($token) {
 
     // --- RUN XML ---
     $run_xml =
-        '<RUN FUNCTIONID="'.$functionid.'" auditlogDetail="warning">' .
+        '<RUN FUNCTIONID="'.htmlspecialchars($functionid, ENT_XML1, 'UTF-8').'" auditlogDetail="warning">' .
         '<params><rows><row>' .
-        '<os_cis>'.$os_cis.'</os_cis>' .
-        '<skol_ref>'.$skol_ref.'</skol_ref>' .
+        '<os_cis>'.htmlspecialchars($os_cis, ENT_XML1, 'UTF-8').'</os_cis>' .
+        '<skol_ref>'.htmlspecialchars($skol_ref, ENT_XML1, 'UTF-8').'</skol_ref>' .
         '</row></rows></params></RUN>';
 
     // --- PROCESS XML ---
@@ -130,7 +130,9 @@ XML;
         "Connection: Keep-Alive"
     ]);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 30);
 
     $res = curl_exec($ch);
     curl_close($ch);
