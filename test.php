@@ -12,9 +12,10 @@ echo $OUTPUT->header();
 
 $os_cis = optional_param('os_cis', '', PARAM_RAW);
 $skol_ref = optional_param('skol_ref', '', PARAM_RAW);
+$cert_kod = optional_param('cert_kod', '', PARAM_RAW);
 $send = optional_param('send', false, PARAM_BOOL);
 
-if ($send && $os_cis && $skol_ref) {
+if ($send && $os_cis && $skol_ref && $cert_kod) {
 
     echo html_writer::tag('h3', 'Výsledek odeslání');
 
@@ -58,6 +59,7 @@ if ($token) {
         '<params><rows><row>' .
         '<os_cis>'.htmlspecialchars($os_cis, ENT_XML1, 'UTF-8').'</os_cis>' .
         '<skol_ref>'.htmlspecialchars($skol_ref, ENT_XML1, 'UTF-8').'</skol_ref>' .
+        '<cert_kod>'.htmlspecialchars($cert_kod, ENT_XML1, 'UTF-8').'</cert_kod>' .
         '</row></rows></params></RUN>';
 
     // --- PROCESS XML ---
@@ -100,6 +102,7 @@ echo '<h3>Testovací odeslání do ERP</h3>';
 echo '<form method="post">';
 echo 'os_cis: <input type="text" name="os_cis" value="'.htmlspecialchars($os_cis).'" required><br><br>';
 echo 'skol_ref: <input type="text" name="skol_ref" value="'.htmlspecialchars($skol_ref).'" required><br><br>';
+echo 'cert_kod: <input type="text" name="cert_kod" value="'.htmlspecialchars($cert_kod).'" required><br><br>';
 echo '<input type="submit" name="send" value="Odeslat do ERP">';
 echo '</form>';
 
