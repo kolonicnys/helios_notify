@@ -9,7 +9,7 @@ class notify_helios_task extends \core\task\adhoc_task {
         $userid   = (int)$data->userid;
         $courseid = (int)$data->courseid;
 
-        $prefkey = 'local_helios_notify_sent_' . $courseid;
+        $prefkey = 'local_helios_notify_sent_' . $userid . '_' . $courseid;
 
         if (get_user_preferences($prefkey, 0, $userid)) {
             mtrace("HELIOS_NOTIFY: already sent (userid={$userid}, courseid={$courseid}) -> skip");
@@ -120,18 +120,20 @@ XML;
             return false;
         }
 
-        // Obsah výsledku je CDATA uvnitř ProcessXmlResult
-        if (!preg_match('/<ProcessXmlResult[^>]*>\s*<!\[CDATA\[(.*?)\]\]>\s*<\/ProcessXmlResult>/s', $response, $m)) {
+        // Obsah ProcessXmlResult může být HTML-enkódovaný nebo CDATA
+        if (!preg_match('/<ProcessXmlResult[^>]*>(.*?)<\/ProcessXmlResult>/s', $response, $m)) {
             mtrace("HELIOS_NOTIFY: cannot parse ProcessXmlResult");
             return false;
         }
 
-        // Klíčový atribut STATE="OK" / STATE="FAIL" na elementu <RESULT>
-        if (preg_match('/<RESULT\b[^>]*\bSTATE="([^"]+)"/i', $m[1], $state)) {
-            return strtoupper($state[1]) === 'OK';
+        $inner = html_entity_decode($m[1], ENT_XML1 | ENT_HTML5, 'UTF-8');
+
+        // HELIOS vrací <RUNRESULT STATE="SUCCESS" ...>
+        if (preg_match('/<RUNRESULT\b[^>]*\bSTATE="([^"]+)"/i', $inner, $state)) {
+            return strtoupper($state[1]) === 'SUCCESS';
         }
 
-        mtrace("HELIOS_NOTIFY: RESULT STATE not found in ProcessXml response");
+        mtrace("HELIOS_NOTIFY: RUNRESULT STATE not found in ProcessXml response");
         return false;
     }
 
